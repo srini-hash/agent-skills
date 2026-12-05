@@ -1,6 +1,12 @@
 # agent-skills
 
-Agent skills by [@srini-hash](https://github.com/srini-hash), in the open [Agent Skills](https://skills.sh) `SKILL.md` format. They work with Claude, Claude Code, Cursor and other agents that support skills.
+Everyday agent skills by [@srini-hash](https://github.com/srini-hash): school worksheets and quizzes, a tech-event curator, and more. They're built in Hyderabad, India, and can be adapted to other regions.
+
+The skills use the open [Agent Skills](https://skills.sh) `SKILL.md` format, so they work with Claude, Claude Code, Cursor and other agents that support skills.
+
+## How regions work
+
+Each skill keeps its general method in `SKILL.md`. Anything specific to a place or a curriculum, such as recurring events or exam-board conventions, goes in `references/<region>.md`. To use a skill somewhere new, add a reference file for your region or board. You don't need to change the skill itself. Pull requests are welcome.
 
 ## Skills
 
@@ -27,7 +33,11 @@ npx skills add srini-hash/agent-skills -s event-curator
 3. You get a ranked shortlist. For each event it gives a verdict, why it fits you, and what to do next.
 4. Optional: run it weekly. Agents that support scheduled tasks can run it each week and notify you only about new events.
 
-India's recurring events are listed in [references/india.md](skills/event-curator/references/india.md). Pull requests that add other countries or cities are welcome.
+India's recurring events are listed in [references/india.md](skills/event-curator/references/india.md). For another country or city, add a file next to it in the same format.
+
+## Coming next
+
+- **school-worksheets**: weekly worksheets and interactive quizzes built from a child's class notes and school worksheets, for CBSE, Cambridge and IB.
 
 ## License
 
