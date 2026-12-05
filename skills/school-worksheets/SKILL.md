@@ -20,7 +20,7 @@ Each child has a profile. Look for one in this order: given in the conversation,
 - First name or nickname, and grade or year
 - Board: CBSE, ICSE, a state board, Cambridge (Primary / Lower Secondary / IGCSE) or IB (PYP / MYP / DP)
 - Subjects to cover this week
-- Where the notes are: a Google Drive folder, a folder on this computer, or files attached in the chat
+- Where the notes are: a Google Drive folder, a OneDrive folder, a folder on this computer, or files attached in the chat
 - Optional: weak areas, language of instruction, how long the child can focus on one sitting
 
 Then read the board's file in `references/`, such as `cbse.md`, `cambridge.md` or `ib.md`. If the board has no file, use general good practice for the grade and say which board file is missing.
@@ -32,6 +32,7 @@ Never write the child's details into this skill's folder or any public repositor
 Read the material from wherever the profile says it is:
 
 - **Google Drive:** use the Drive connector to list the folder and read files changed in the last 7 days. If the folder has a subfolder per week, use the latest one.
+- **OneDrive / SharePoint:** use the Microsoft 365 connector if one is connected. Otherwise read OneDrive's synced folder on the computer as a local folder. On macOS that is `~/Library/CloudStorage/OneDrive-*`, and on Windows it is `C:\Users\<user>\OneDrive`. Dropbox and iCloud Drive work the same way through their synced folders.
 - **A local folder:** list it and read files changed in the last 7 days.
 - **Attachments:** use what was attached.
 
