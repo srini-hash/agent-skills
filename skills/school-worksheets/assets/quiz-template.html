@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Quiz</title>
+<!--
+  School Worksheets quiz template.
+  To make a quiz: replace ONLY the JSON inside <script id="QUIZ_DATA">. Leave the rest unchanged.
+  Question types:
+    {"type":"mcq","q":"...","options":["a","b","c","d"],"answer":1,"explain":"..."}   (answer = index, starting at 0)
+    {"type":"truefalse","q":"...","answer":true,"explain":"..."}
+    {"type":"fill","q":"... ____ ...","answer":["accepted","answers"],"explain":"..."}
+  Optional per question: "topic":"Fractions"
+-->
+<script id="QUIZ_DATA" type="application/json">
+{
+  "title": "Week of 1 Dec – Science",
+  "learner": "Meera",
+  "subject": "Science",
+  "largeText": false,
+  "questions": [
+    {"type":"mcq","topic":"Plants","q":"Which part of a plant makes food?","options":["Root","Stem","Leaf","Flower"],"answer":2,"explain":"Leaves use sunlight, water and air to make food. This is called photosynthesis."},
+    {"type":"truefalse","topic":"Plants","q":"Roots take in water from the soil.","answer":true,"explain":"Roots soak up water and minerals and hold the plant in place."},
+    {"type":"fill","topic":"Plants","q":"The green colour in leaves comes from ____.","answer":["chlorophyll"],"explain":"Chlorophyll is the green pigment that traps sunlight."}
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --muted:#5b6478;
+    --brand:#4f46e5; --brand-ink:#ffffff; --ok:#15803d; --ok-bg:#dcfce7;
+    --bad:#b91c1c; --bad-bg:#fee2e2; --line:#e3e6ef; --fs:18px;
+  }
+  body.large{ --fs:22px; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink);
+    font:var(--fs)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif; }
+  main{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  header h1{ font-size:1.25em; margin:0 0 4px; }
+  header p{ margin:0; color:var(--muted); font-size:.85em; }
+  .bar{ height:10px; background:var(--line); border-radius:99px; margin:16px 0 20px; overflow:hidden; }
+  .bar > i{ display:block; height:100%; width:0; background:var(--brand); transition:width .3s; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .meta{ color:var(--muted); font-size:.8em; margin-bottom:8px; }
+  .q{ font-size:1.1em; font-weight:600; margin:0 0 16px; }
+  .opts{ display:grid; gap:10px; }
+  button{ font:inherit; cursor:pointer; }
+  .opt{ text-align:left; padding:14px 16px; border-radius:12px; border:2px solid var(--line);
+    background:#fff; color:var(--ink); min-height:52px; }
+  .opt:hover:not(:disabled){ border-color:var(--brand); }
+  .opt.correct{ border-color:var(--ok); background:var(--ok-bg); }
+  .opt.wrong{ border-color:var(--bad); background:var(--bad-bg); }
+  .opt:disabled{ cursor:default; }
+  input[type=text]{ font:inherit; width:100%; padding:12px 14px; border-radius:12px;
+    border:2px solid var(--line); }
+  input[type=text]:focus{ outline:none; border-color:var(--brand); }
+  .primary{ background:var(--brand); color:var(--brand-ink); border:0; border-radius:12px;
+    padding:12px 20px; min-height:48px; font-weight:600; }
+  .secondary{ background:#fff; color:var(--brand); border:2px solid var(--brand); border-radius:12px;
+    padding:10px 18px; min-height:48px; font-weight:600; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .fb{ margin-top:16px; padding:12px 14px; border-radius:12px; display:none; }
+  .fb.ok{ display:block; background:var(--ok-bg); color:var(--ok); }
+  .fb.bad{ display:block; background:var(--bad-bg); color:var(--bad); }
+  .fb span{ display:block; color:var(--ink); margin-top:4px; font-size:.9em; }
+  .score{ font-size:2.4em; font-weight:700; margin:8px 0; }
+  ul.missed{ padding-left:20px; }
+  ul.missed li{ margin-bottom:8px; }
+  .toast{ color:var(--ok); font-size:.85em; margin-top:8px; min-height:1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="title"></h1><p id="sub"></p></header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <section class="card" id="stage" aria-live="polite"></section>
+</main>
+<script>
+(function(){
+  var data;
+  try { data = JSON.parse(document.getElementById('QUIZ_DATA').textContent); }
+  catch(e){ document.getElementById('stage').textContent = 'This quiz could not load: the quiz data is not valid JSON.'; return; }
+  if (data.largeText) document.body.classList.add('large');
+  document.title = data.title || 'Quiz';
+  document.getElementById('title').textContent = data.title || 'Quiz';
+  document.getElementById('sub').textContent = [data.learner, data.subject].filter(Boolean).join(' · ');
+
+  var all = data.questions || [];
+  var order, i, results, round;
+  var stage = document.getElementById('stage'), prog = document.getElementById('prog');
+
+  function norm(s){ return String(s).toLowerCase().replace(/\s+/g,' ').replace(/[.,!?]$/,'').trim(); }
+  function el(tag, attrs, text){ var e=document.createElement(tag); if(attrs) for(var k in attrs) e.setAttribute(k, attrs[k]); if(text!=null) e.textContent=text; return e; }
+  function correctText(q){
+    if (q.type==='mcq') return q.options[q.answer];
+    if (q.type==='truefalse') return q.answer ? 'True' : 'False';
+    return [].concat(q.answer)[0];
+  }
+
+  function start(indices){
+    order = indices; i = 0; results = {}; round = (round||0) + 1;
+    show();
+  }
+
+  function show(){
+    prog.style.width = Math.round(i / order.length * 100) + '%';
+    if (i >= order.length) return finish();
+    var q = all[order[i]];
+    stage.innerHTML = '';
+    stage.appendChild(el('div',{class:'meta'}, 'Question ' + (i+1) + ' of ' + order.length + (q.topic ? ' · ' + q.topic : '')));
+    stage.appendChild(el('p',{class:'q'}, q.q));
+    var fb = el('div',{class:'fb', role:'status'});
+    var next = el('button',{class:'primary', type:'button'}, i+1 < order.length ? 'Next' : 'See my score');
+    next.style.display='none';
+    next.onclick = function(){ i++; show(); };
+
+    function done(ok){
+      results[order[i]] = ok;
+      fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.textContent = ok ? 'Correct! 🎉' : 'Not quite. The answer is: ' + correctText(q);
+      if (q.explain){ var s = el('span',null,q.explain); fb.appendChild(s); }
+      next.style.display='inline-block'; next.focus();
+    }
+
+    if (q.type==='mcq' || q.type==='truefalse'){
+      var opts = q.type==='mcq' ? q.options : ['True','False'];
+      var right = q.type==='mcq' ? q.answer : (q.answer ? 0 : 1);
+      var box = el('div',{class:'opts'}), btns=[];
+      opts.forEach(function(text, k){
+        var b = el('button',{class:'opt', type:'button'}, text);
+        b.onclick = function(){
+          btns.forEach(function(x){ x.disabled = true; });
+          btns[right].classList.add('correct');
+          if (k !== right) b.classList.add('wrong');
+          done(k === right);
+        };
+        btns.push(b); box.appendChild(b);
+      });
+      stage.appendChild(box);
+    } else {
+      var inp = el('input',{type:'text', 'aria-label':'Your answer', autocomplete:'off', autocapitalize:'off'});
+      var check = el('button',{class:'primary', type:'button'}, 'Check');
+      var row = el('div',{class:'row'}); row.appendChild(check);
+      check.onclick = function(){
+        if (!inp.value.trim()) { inp.focus(); return; }
+        var ok = [].concat(q.answer).some(function(a){ return norm(a) === norm(inp.value); });
+        inp.disabled = true; check.disabled = true; check.style.display='none';
+        done(ok);
+      };
+      inp.addEventListener('keydown', function(e){ if (e.key==='Enter') check.click(); });
+      stage.appendChild(inp); stage.appendChild(row);
+      setTimeout(function(){ inp.focus(); }, 0);
+    }
+    stage.appendChild(fb);
+    var nrow = el('div',{class:'row'}); nrow.appendChild(next); stage.appendChild(nrow);
+  }
+
+  function finish(){
+    prog.style.width = '100%';
+    var right = order.filter(function(k){ return results[k]; }).length;
+    var missed = order.filter(function(k){ return !results[k]; });
+    var pct = order.length ? Math.round(right / order.length * 100) : 0;
+    stage.innerHTML = '';
+    stage.appendChild(el('div',{class:'meta'}, round > 1 ? 'Practice round ' + round : 'All done!'));
+    stage.appendChild(el('div',{class:'score'}, right + ' / ' + order.length));
+    stage.appendChild(el('p',null, pct === 100 ? 'Perfect score! Brilliant work. ⭐' : pct >= 70 ? 'Great effort! Have another go at the ones you missed.' : 'Good try! Practising the missed ones will help a lot.'));
+    if (missed.length){
+      stage.appendChild(el('p',{class:'meta'}, 'To practise:'));
+      var ul = el('ul',{class:'missed'});
+      missed.forEach(function(k){ var q = all[k]; ul.appendChild(el('li',null, q.q + ' → ' + correctText(q))); });
+      stage.appendChild(ul);
+    }
+    var row = el('div',{class:'row'});
+    if (missed.length){
+      var again = el('button',{class:'primary', type:'button'}, 'Try missed ones again');
+      again.onclick = function(){ start(missed); };
+      row.appendChild(again);
+    }
+    var restart = el('button',{class:'secondary', type:'button'}, 'Start over');
+    restart.onclick = function(){ round = 0; start(all.map(function(_,k){return k;})); };
+    row.appendChild(restart);
+    var copy = el('button',{class:'secondary', type:'button'}, 'Copy results');
+    var toast = el('div',{class:'toast', role:'status'});
+    copy.onclick = function(){
+      var lines = [
+        (data.title||'Quiz') + ' — ' + (data.learner||'') + ' — ' + new Date().toISOString().slice(0,10),
+        'Score: ' + right + '/' + order.length + (round > 1 ? ' (practice round ' + round + ')' : ''),
+        'Missed topics: ' + (missed.length ? Array.from(new Set(missed.map(function(k){ return all[k].topic || 'general'; }))).join(', ') : 'none'),
+        'Missed questions:'
+      ].concat(missed.map(function(k){ return '- ' + all[k].q; }));
+      var text = lines.join('\n');
+      function fallback(){
+        var ta = el('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast.textContent='Copied. Paste it back to your assistant.'; }
+        catch(e){ toast.textContent='Copy failed. Select and copy the score above instead.'; }
+        document.body.removeChild(ta);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ toast.textContent='Copied. Paste it back to your assistant.'; }, fallback);
+        } else fallback();
+      } catch(e){ fallback(); }
+    };
+    row.appendChild(copy);
+    stage.appendChild(row); stage.appendChild(toast);
+  }
+
+  if (!all.length){ stage.textContent = 'This quiz has no questions yet.'; return; }
+  start(all.map(function(_,k){ return k; }));
+})();
+</script>
+</body>
+</html>

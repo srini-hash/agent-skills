@@ -12,6 +12,7 @@ Each skill keeps its general method in `SKILL.md`. Anything specific to a place 
 
 | Skill | What it does |
 |---|---|
+| [school-worksheets](skills/school-worksheets/SKILL.md) | Turns a week of a child's class notes and school worksheets into a printable worksheet with answer key and an interactive quiz, styled for their board (CBSE, Cambridge, IB) and grade. Tracks missed topics and brings them back in later weeks. |
 | [event-curator](skills/event-curator/SKILL.md) | Finds upcoming tech summits, conferences and meetups, scores them against your role, interests and goals, and tells you which to attend and why. Supports several people's profiles and weekly scheduled runs. |
 
 ## Install
@@ -23,7 +24,7 @@ npx skills add srini-hash/agent-skills
 To install a single skill:
 
 ```bash
-npx skills add srini-hash/agent-skills -s event-curator
+npx skills add srini-hash/agent-skills -s school-worksheets
 ```
 
 ## Using event-curator
@@ -35,9 +36,14 @@ npx skills add srini-hash/agent-skills -s event-curator
 
 India's recurring events are listed in [references/india.md](skills/event-curator/references/india.md). For another country or city, add a file next to it in the same format.
 
-## Coming next
+## Using school-worksheets
 
-- **school-worksheets**: weekly worksheets and interactive quizzes built from a child's class notes and school worksheets, for CBSE, Cambridge and IB.
+1. Ask your agent: *"Make this week's worksheets for my daughter."*
+2. On the first run it asks for a learner profile: grade, board, subjects, and where the notes live (a Google Drive folder, a local folder, or attachments). The format is in [the template](skills/school-worksheets/references/learner-profile-template.md). Keep that profile in your own folder, not in a public repo.
+3. You get a topic map of the week, a printable worksheet with a separate answer key, and a self-contained quiz page that works offline on a tablet.
+4. Paste the quiz's "Copy results" text back to your agent, and missed topics will come back in next week's set.
+
+Board guides: [CBSE](skills/school-worksheets/references/cbse.md), [Cambridge](skills/school-worksheets/references/cambridge.md), [IB](skills/school-worksheets/references/ib.md). To add ICSE, a state board or another country's curriculum, add a file to `references/`.
 
 ## License
 
