@@ -12,6 +12,7 @@
     {"type":"truefalse","q":"...","answer":true,"explain":"..."}
     {"type":"fill","q":"... ____ ...","answer":["accepted","answers"],"explain":"..."}
   Optional per question: "topic":"Fractions"
+  A Back button lets the child revisit earlier questions; answers stay as first given, so the score stays honest.
 -->
 <script id="QUIZ_DATA" type="application/json">
 {
@@ -98,62 +99,76 @@
     return [].concat(q.answer)[0];
   }
 
+  var answers; // per question index: {k: option index} or {text: typed answer}
+
   function start(indices){
-    order = indices; i = 0; results = {}; round = (round||0) + 1;
+    order = indices; i = 0; results = {}; answers = {}; round = (round||0) + 1;
     show();
   }
 
   function show(){
     prog.style.width = Math.round(i / order.length * 100) + '%';
     if (i >= order.length) return finish();
-    var q = all[order[i]];
+    var idx = order[i], q = all[idx], prev = answers[idx];
     stage.innerHTML = '';
     stage.appendChild(el('div',{class:'meta'}, 'Question ' + (i+1) + ' of ' + order.length + (q.topic ? ' · ' + q.topic : '')));
     stage.appendChild(el('p',{class:'q'}, q.q));
     var fb = el('div',{class:'fb', role:'status'});
+    var back = el('button',{class:'secondary', type:'button'}, 'Back');
+    back.onclick = function(){ i--; show(); };
     var next = el('button',{class:'primary', type:'button'}, i+1 < order.length ? 'Next' : 'See my score');
     next.style.display='none';
     next.onclick = function(){ i++; show(); };
 
-    function done(ok){
-      results[order[i]] = ok;
+    function done(ok, fresh){
+      results[idx] = ok;
       fb.className = 'fb ' + (ok ? 'ok' : 'bad');
       fb.textContent = ok ? 'Correct! 🎉' : 'Not quite. The answer is: ' + correctText(q);
       if (q.explain){ var s = el('span',null,q.explain); fb.appendChild(s); }
-      next.style.display='inline-block'; next.focus();
+      next.style.display='inline-block'; if (fresh) next.focus();
     }
 
     if (q.type==='mcq' || q.type==='truefalse'){
       var opts = q.type==='mcq' ? q.options : ['True','False'];
       var right = q.type==='mcq' ? q.answer : (q.answer ? 0 : 1);
       var box = el('div',{class:'opts'}), btns=[];
+      function choose(k, fresh){
+        btns.forEach(function(x){ x.disabled = true; });
+        btns[right].classList.add('correct');
+        if (k !== right) btns[k].classList.add('wrong');
+        answers[idx] = {k:k};
+        done(k === right, fresh);
+      }
       opts.forEach(function(text, k){
         var b = el('button',{class:'opt', type:'button'}, text);
-        b.onclick = function(){
-          btns.forEach(function(x){ x.disabled = true; });
-          btns[right].classList.add('correct');
-          if (k !== right) b.classList.add('wrong');
-          done(k === right);
-        };
+        b.onclick = function(){ choose(k, true); };
         btns.push(b); box.appendChild(b);
       });
       stage.appendChild(box);
+      if (prev) choose(prev.k, false);
     } else {
       var inp = el('input',{type:'text', 'aria-label':'Your answer', autocomplete:'off', autocapitalize:'off'});
       var check = el('button',{class:'primary', type:'button'}, 'Check');
       var row = el('div',{class:'row'}); row.appendChild(check);
-      check.onclick = function(){
-        if (!inp.value.trim()) { inp.focus(); return; }
+      function grade(fresh){
         var ok = [].concat(q.answer).some(function(a){ return norm(a) === norm(inp.value); });
         inp.disabled = true; check.disabled = true; check.style.display='none';
-        done(ok);
+        answers[idx] = {text: inp.value};
+        done(ok, fresh);
+      }
+      check.onclick = function(){
+        if (!inp.value.trim()) { inp.focus(); return; }
+        grade(true);
       };
       inp.addEventListener('keydown', function(e){ if (e.key==='Enter') check.click(); });
       stage.appendChild(inp); stage.appendChild(row);
-      setTimeout(function(){ inp.focus(); }, 0);
+      if (prev){ inp.value = prev.text; grade(false); }
+      else setTimeout(function(){ inp.focus(); }, 0);
     }
     stage.appendChild(fb);
-    var nrow = el('div',{class:'row'}); nrow.appendChild(next); stage.appendChild(nrow);
+    var nrow = el('div',{class:'row'});
+    if (i > 0) nrow.appendChild(back);
+    nrow.appendChild(next); stage.appendChild(nrow);
   }
 
   function finish(){
