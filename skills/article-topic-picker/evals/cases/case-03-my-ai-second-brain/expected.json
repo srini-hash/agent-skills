@@ -1,0 +1,7 @@
+{
+  "case": "case-03-my-ai-second-brain",
+  "expected": "Defer",
+  "key_rules": [
+    "crowded genre; needs results first"
+  ]
+}

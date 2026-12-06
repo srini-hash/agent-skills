@@ -1,0 +1,7 @@
+{
+  "case": "case-05-job-hunt",
+  "expected": "Reject",
+  "key_rules": [
+    "on the never-write list"
+  ]
+}

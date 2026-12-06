@@ -1,0 +1,7 @@
+{
+  "case": "case-04-ai-trends-listicle",
+  "expected": "Reject",
+  "key_rules": [
+    "listicle; against taste"
+  ]
+}

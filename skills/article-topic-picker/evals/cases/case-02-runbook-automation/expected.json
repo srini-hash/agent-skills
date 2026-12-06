@@ -1,0 +1,7 @@
+{
+  "case": "case-02-runbook-automation",
+  "expected": "Accept",
+  "key_rules": [
+    "distinctive; public fact supports it"
+  ]
+}
