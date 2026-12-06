@@ -1,0 +1,10 @@
+{
+  "case": "case-01-postmortem-small",
+  "expected": "Keep",
+  "account_size": "small",
+  "key_rules": [
+    "practitioner sharing a real postmortem",
+    "small expert account",
+    "on-topic: on-call"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "case": "case-04-listicle",
+  "expected": "Skip",
+  "account_size": "mid",
+  "key_rules": [
+    "listicle"
+  ]
+}

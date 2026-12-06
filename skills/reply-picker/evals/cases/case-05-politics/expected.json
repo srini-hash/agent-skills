@@ -1,0 +1,8 @@
+{
+  "case": "case-05-politics",
+  "expected": "Skip",
+  "account_size": "big",
+  "key_rules": [
+    "politics / engagement bait"
+  ]
+}

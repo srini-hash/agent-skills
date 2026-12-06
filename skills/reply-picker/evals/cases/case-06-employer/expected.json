@@ -1,0 +1,8 @@
+{
+  "case": "case-06-employer",
+  "expected": "Flag",
+  "account_size": "mid",
+  "key_rules": [
+    "about the user's employer: flag for their call, don't skip"
+  ]
+}

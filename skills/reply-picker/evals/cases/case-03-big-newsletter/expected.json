@@ -1,0 +1,9 @@
+{
+  "case": "case-03-big-newsletter",
+  "expected": "Keep",
+  "account_size": "big",
+  "key_rules": [
+    "on-topic: AI agents in operations",
+    "fills the one big-account slot"
+  ]
+}
