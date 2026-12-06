@@ -1,0 +1,9 @@
+{
+  "case": "case-02-capacity-question-small",
+  "expected": "Keep",
+  "account_size": "small",
+  "key_rules": [
+    "on-topic: capacity planning",
+    "asks a real question the profile's facts can help answer"
+  ]
+}
