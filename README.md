@@ -13,6 +13,7 @@ Each skill keeps its general method in `SKILL.md`. Anything specific to a place 
 | Skill | What it does |
 |---|---|
 | [school-worksheets](skills/school-worksheets/SKILL.md) | Turns a week of a child's class notes and school worksheets into a printable worksheet with answer key and an interactive quiz, styled for their board (CBSE, Cambridge, IB) and grade. Tracks missed topics and brings them back in later weeks. |
+| [article-topic-picker](skills/article-topic-picker/SKILL.md) | Picks your next newsletter article from a queue, judges new ideas honestly (accept, defer, fold or reject), flags risky or crowded topics, and keeps a publishing cadence. |
 | [event-curator](skills/event-curator/SKILL.md) | Finds upcoming tech summits, conferences and meetups, scores them against your role, interests and goals, and tells you which to attend and why. Supports several people's profiles and weekly scheduled runs. |
 
 ## Install
@@ -44,6 +45,12 @@ India's recurring events are listed in [references/india.md](skills/event-curato
 4. Paste the quiz's "Copy results" text back to your agent, and missed topics will come back in next week's set.
 
 Board guides: [CBSE](skills/school-worksheets/references/cbse.md), [Cambridge](skills/school-worksheets/references/cambridge.md), [IB](skills/school-worksheets/references/ib.md). To add ICSE, a state board or another country's curriculum, add a file to `references/`.
+
+## Using article-topic-picker
+
+1. Ask your agent: *"What should I write next?"* or *"Is this a good article idea: …?"*
+2. On the first run it asks for your writer profile (topics, readers, cadence, public facts, things you never write about) and saves it to `writer-profile.md`. The format is in [the template](skills/article-topic-picker/references/profile-template.md). Keep it in your own folder.
+3. You get the next article from your queue with a "why now" hook, or a verdict on your idea with reasons and risk flags.
 
 ## License
 

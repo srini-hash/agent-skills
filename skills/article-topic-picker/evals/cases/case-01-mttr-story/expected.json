@@ -1,0 +1,7 @@
+{
+  "case": "case-01-mttr-story",
+  "expected": "Accept",
+  "key_rules": [
+    "distinctive, backed by public facts"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "case": "case-06-mttr-again",
+  "expected": "Fold",
+  "key_rules": [
+    "overlaps the queued MTTR piece; fold into it"
+  ]
+}
